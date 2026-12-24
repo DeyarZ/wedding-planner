@@ -279,6 +279,9 @@ class DataManager: ObservableObject {
         do {
             try modelContext.save()
             syncWinBackNotification()
+            // A changed date or name should reach the countdown widget now,
+            // not at the next app switch.
+            WidgetSync.sync(wedding: wedding)
         } catch {
             print("Error updating wedding: \(error)")
         }

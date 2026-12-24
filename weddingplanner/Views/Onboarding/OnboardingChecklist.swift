@@ -155,6 +155,7 @@ enum OnboardingChecklist {
     /// The seeded checklist for one couple, sorted by due date.
     static func tasks(daysUntilWedding: Int,
                       stage: PlanningStage,
+                      venueStatus: VenueStatus? = nil,
                       priorities: Set<String>,
                       stressors: Set<Stressor>) -> [InitialTaskData] {
 
@@ -178,7 +179,20 @@ enum OnboardingChecklist {
             }
         }
 
-        return stageFiltered.map { template -> InitialTaskData in
+        // The venue answer is more specific than the stage: a booked venue
+        // needs no venue hunt at any stage, and a shortlist is past research.
+        let venueFiltered = stageFiltered.filter { template in
+            switch venueStatus {
+            case .booked:
+                return !["venue_research", "venue_visits"].contains(template.id)
+            case .shortlist:
+                return template.id != "venue_research"
+            case .looking, .noIdea, .none:
+                return true
+            }
+        }
+
+        return venueFiltered.map { template -> InitialTaskData in
             // Ideal lead time, clamped into the window that is actually left.
             let ideal = daysUntilWedding - (template.monthsBefore * 30)
             let days = min(max(1, ideal), max(1, daysUntilWedding))

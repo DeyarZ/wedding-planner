@@ -53,7 +53,9 @@ struct OnboardingNamesScreen: View {
     @EnvironmentObject var data: OnboardingData
     let onContinue: () -> Void
     @State private var shown = false
-    @FocusState private var focused: Bool
+    @FocusState private var focused: Field?
+
+    private enum Field { case own, partner }
 
     private var canContinue: Bool {
         !data.firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -68,20 +70,26 @@ struct OnboardingNamesScreen: View {
             shown: shown
         ) {
             VStack(spacing: 16) {
+                // Return walks the form: own name → partner → keyboard away,
+                // which brings the Continue button back into view.
                 OnboardingTextField(placeholder: "Your name", text: $data.firstName, icon: "person.fill")
-                    .focused($focused)
+                    .focused($focused, equals: .own)
+                    .submitLabel(.next)
+                    .onSubmit { focused = .partner }
                 OnboardingTextField(placeholder: "Your partner's name", text: $data.partnerName, icon: "heart.fill")
-                    .focused($focused)
+                    .focused($focused, equals: .partner)
+                    .submitLabel(.done)
+                    .onSubmit { focused = nil }
             }
         } footer: {
             OnboardingPrimaryButton(title: "Continue", enabled: canContinue) {
-                focused = false
+                focused = nil
                 onContinue()
             }
             .onboardingAppear(shown, delay: 0.45, offset: 26)
         }
         .onAppear { shown = true }
-        .onTapGesture { focused = false }
+        .onTapGesture { focused = nil }
     }
 }
 
@@ -267,34 +275,32 @@ struct OnboardingVenueScreen: View {
     @EnvironmentObject var data: OnboardingData
     let onContinue: () -> Void
     @State private var shown = false
-    @FocusState private var focused: Bool
 
     var body: some View {
         QuestionScaffold(
             icon: "building.2.crop.circle.fill",
             kicker: "Almost there",
             title: "WHERE WILL IT HAPPEN?",
-            subtitle: "A venue, a city or just an idea — whatever you have.",
+            subtitle: "This decides which venue tasks land on your list.",
             shown: shown
         ) {
-            OnboardingTextField(placeholder: "Venue or place", text: $data.venue, icon: "mappin.and.ellipse")
-                .focused($focused)
-        } footer: {
-            VStack(spacing: 14) {
-                OnboardingPrimaryButton(title: "Continue") {
-                    focused = false
-                    onContinue()
-                }
-                OnboardingTextButton(title: "We haven't decided yet") {
-                    focused = false
-                    data.venue = ""
-                    onContinue()
+            VStack(spacing: 12) {
+                ForEach(VenueStatus.allCases) { status in
+                    OnboardingOptionRow(
+                        icon: status.icon,
+                        title: status.title,
+                        subtitle: status.subtitle,
+                        isSelected: data.venueStatus == status
+                    ) {
+                        data.venueStatus = status
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { onContinue() }
+                    }
                 }
             }
-            .onboardingAppear(shown, delay: 0.45, offset: 26)
+        } footer: {
+            EmptyView()
         }
         .onAppear { shown = true }
-        .onTapGesture { focused = false }
     }
 }
 

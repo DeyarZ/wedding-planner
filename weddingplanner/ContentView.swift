@@ -10,11 +10,12 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var dataManager = DataManager()
     @ObservedObject private var feedbackManager = FeedbackManager.shared
     @EnvironmentObject var notificationManager: NotificationManager
     @EnvironmentObject var subscriptionManager: SubscriptionManager
-    @State private var selectedTab = 0
+    @State private var selectedTab = ContentView.initialTab
     @State private var showOnboarding = false
     @State private var showPaywall = false
     @State private var paywallSource: Analytics.PaywallSource = .coldStart
@@ -34,6 +35,24 @@ struct ContentView: View {
 
     private var isPremiumUser: Bool { subscriptionManager.isSubscribed }
 
+    private static var showsDebugWidgetGallery: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "debugWidgetGallery")
+        #else
+        return false
+        #endif
+    }
+
+    /// Debug builds can open straight on a tab (`-debugTab 3`), which is how
+    /// screens get checked in the simulator without driving the UI by hand.
+    private static var initialTab: Int {
+        #if DEBUG
+        return min(max(UserDefaults.standard.integer(forKey: "debugTab"), 0), 4)
+        #else
+        return 0
+        #endif
+    }
+
     private var canShowColdStartPaywall: Bool {
         Date().timeIntervalSince1970 - lastColdStartPaywallAt >= coldStartPaywallCooldown
     }
@@ -47,7 +66,11 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if showOnboarding {
+            if Self.showsDebugWidgetGallery {
+                #if DEBUG
+                DebugWidgetGallery()
+                #endif
+            } else if showOnboarding {
                 OnboardingView {
                     // Onboarding completed callback
                     showOnboarding = false
@@ -71,10 +94,12 @@ struct ContentView: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    // Luxury header
+                    // Luxury header. The VStack already sits below the status
+                    // bar, so a small inset is enough — 60pt on top of the safe
+                    // area cost every tab a fifth of the screen.
                     LuxuryHeader()
-                        .padding(.top, 60)
-                        .padding(.horizontal, 32)
+                        .padding(.top, 10)
+                        .padding(.horizontal, 24)
 
                     // Content
                     TabView(selection: $selectedTab) {
@@ -165,6 +190,10 @@ struct ContentView: View {
             // moved (or an expired trial) lands on the right day.
             syncWinBackNotification()
 
+            // Countdown widget: make sure a snapshot exists before the user
+            // ever opens the widget gallery.
+            WidgetSync.sync(wedding: dataManager.wedding)
+
             // Gentle, infrequent feedback prompt for engaged users.
             // Defer so it never collides with onboarding / paywall flows.
             if !showOnboarding && !showPaywall && feedbackManager.shouldAutoPrompt() {
@@ -173,6 +202,13 @@ struct ContentView: View {
                         feedbackManager.requestFeedback()
                     }
                 }
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Leaving the app is when the Home Screen widget gets looked at,
+            // so that is when it is brought up to date.
+            if phase != .active {
+                WidgetSync.sync(wedding: dataManager.wedding)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name("ChangeTab"))) { notification in
@@ -208,75 +244,68 @@ struct ContentView: View {
 
 struct LuxuryHeader: View {
     @EnvironmentObject var dataManager: DataManager
-    @State private var currentTime = Date()
-    @State private var showSettings = false
+    @State private var showSettings = LuxuryHeader.opensSettingsOnLaunch
 
-    let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
+    /// `-debugOpenSettings YES` (debug builds only).
+    private static var opensSettingsOnLaunch: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "debugOpenSettings")
+        #else
+        return false
+        #endif
+    }
 
     var body: some View {
-        HStack {
-            // Time-based greeting
-            VStack(alignment: .leading, spacing: 6) {
-                Text(timeString)
-                    .font(.system(size: 11, weight: .thin, design: .rounded))
-                    .foregroundColor(Color(hex: "B8B8B8"))
-                    .tracking(1)
-
+        HStack(spacing: 0) {
+            // Title + wedding date. (This used to lead with a clock, which only
+            // repeated the status bar.)
+            VStack(alignment: .leading, spacing: 4) {
                 Text("YOUR WEDDING")
-                    .font(.system(size: 12, weight: .thin, design: .serif))
-                    .tracking(4)
+                    .font(.system(size: 13, weight: .regular, design: .serif))
+                    .tracking(3)
                     .foregroundColor(Color(hex: "2C2C2C"))
+
+                if let wedding = dataManager.wedding {
+                    Text(wedding.date, format: .dateTime.day().month(.abbreviated).year())
+                        .font(.system(size: 12, weight: .regular, design: .rounded))
+                        .foregroundColor(Color(hex: "6B6B6B"))
+                        .tracking(0.5)
+                }
             }
+            .accessibilityElement(children: .combine)
 
-            Spacer()
+            Spacer(minLength: 12)
 
-            // Discreet feedback entry point
-            Button {
+            // Feedback entry point
+            headerButton(systemName: "bubble.left", label: "Send Feedback") {
                 NotificationCenter.default.post(
                     name: NSNotification.Name("ShowFeedback"),
                     object: nil
                 )
-            } label: {
-                Image(systemName: "bubble.left")
-                    .font(.system(size: 13, weight: .thin))
-                    .foregroundColor(Color(hex: "B8B8B8"))
             }
-            .accessibilityLabel(Text("Send Feedback"))
-            .padding(.trailing, 14)
 
-            // Settings: wedding details, budget, currency. Same weight as the
-            // feedback bubble — an entry point, not a call to action.
-            Button {
+            // Settings: wedding details, budget, currency.
+            headerButton(systemName: "gearshape", label: "Settings") {
                 showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13, weight: .thin))
-                    .foregroundColor(Color(hex: "B8B8B8"))
             }
-            .accessibilityLabel(Text("Settings"))
-            .padding(.trailing, 14)
             .sheet(isPresented: $showSettings) {
                 SettingsView()
             }
-
-            // Minimal date
-            if let wedding = dataManager.wedding {
-                Text(wedding.date, format: .dateTime.day().month(.abbreviated).year())
-                    .font(.system(size: 11, weight: .thin, design: .rounded))
-                    .foregroundColor(Color(hex: "B8B8B8"))
-                    .tracking(1)
-            }
         }
-        .padding(.bottom, 20)
-        .onReceive(timer) { _ in
-            currentTime = Date()
-        }
+        .padding(.bottom, 10)
     }
 
-    var timeString: String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "HH:mm"
-        return formatter.string(from: currentTime)
+    /// A quiet icon with a full 44pt target. The glyphs were 13pt, thin and
+    /// light grey with no padding: hard to see and harder to hit.
+    private func headerButton(systemName: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 17, weight: .light))
+                .foregroundColor(Color(hex: "6B6B6B"))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text(label))
     }
 }
 
@@ -284,13 +313,20 @@ struct LuxuryNavigation: View {
     @Binding var selectedTab: Int
     @Namespace private var namespace
 
-    let items = ["HOME", "TIME", "TEAM", "GUESTS", "FUNDS"]  // Temporarily removed VISION
+    private let items: [(title: String, icon: String)] = [
+        ("HOME", "house"),
+        ("TIME", "checklist"),
+        ("TEAM", "person.2"),
+        ("GUESTS", "person.3"),
+        ("FUNDS", "creditcard")
+    ]  // Temporarily removed VISION
 
     var body: some View {
-        HStack(spacing: 30) {
+        HStack(spacing: 0) {
             ForEach(0..<items.count, id: \.self) { index in
                 LuxuryNavItem(
-                    title: LocalizedStringKey(items[index]),
+                    title: LocalizedStringKey(items[index].title),
+                    icon: items[index].icon,
                     isSelected: selectedTab == index,
                     namespace: namespace,
                     action: {
@@ -301,43 +337,58 @@ struct LuxuryNavigation: View {
                 )
             }
         }
-        .padding(.vertical, 30)
+        .padding(.horizontal, 8)
+        .padding(.top, 8)
+        .padding(.bottom, 2)
         .frame(maxWidth: .infinity)
         .background(
+            // Runs under the home indicator, so the bar no longer floats above
+            // a strip of page background.
             Rectangle()
                 .fill(Color.white)
-                .shadow(color: Color.black.opacity(0.02), radius: 20, y: -10)
+                .shadow(color: Color.black.opacity(0.05), radius: 12, y: -6)
+                .ignoresSafeArea(edges: .bottom)
         )
     }
 }
 
 struct LuxuryNavItem: View {
     let title: LocalizedStringKey
+    let icon: String
     let isSelected: Bool
     let namespace: Namespace.ID
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 12) {
-                Text(title)
-                    .font(.system(size: 9, weight: .thin, design: .serif))
-                    .tracking(2)
-                    .foregroundColor(isSelected ? Color(hex: "2C2C2C") : Color(hex: "C4C4C4"))
+            VStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: isSelected ? .regular : .light))
+                    .frame(height: 22)
 
-                // Ultra thin indicator
+                Text(title)
+                    .font(.system(size: 10, weight: isSelected ? .semibold : .regular, design: .serif))
+                    .tracking(1.2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                // Thin indicator
                 Rectangle()
                     .fill(Color(hex: "2C2C2C"))
-                    .frame(width: 20, height: 0.5)
+                    .frame(width: 20, height: 1)
                     .opacity(isSelected ? 1 : 0)
                     .animation(.easeInOut(duration: 0.3), value: isSelected)
             }
+            // Unselected labels were 9pt thin in #C4C4C4 (1.7:1 on white).
+            .foregroundColor(isSelected ? Color(hex: "2C2C2C") : Color(hex: "6B6B6B"))
+            // Each tab takes a fifth of the bar and is tappable edge to edge.
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
-
-
-
 
 #Preview {
     ContentView()

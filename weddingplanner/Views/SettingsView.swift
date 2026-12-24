@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 /// The one place a couple can change what they told us during onboarding.
 ///
@@ -13,6 +14,12 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var dataManager: DataManager
+    @ObservedObject private var subscriptions = SubscriptionManager.shared
+
+    @State private var showManageSubscriptions = false
+    @State private var showTermsOfUse = false
+    @State private var showPrivacyPolicy = false
+    @State private var isRestoring = false
 
     @State private var coupleNames = ""
     @State private var weddingDate = Date()
@@ -99,9 +106,20 @@ struct SettingsView: View {
                     Text("Amounts are never converted. Changing the currency only changes the symbol and number format. Category estimates stay as they are when you change the total.")
                         .fixedSize(horizontal: false, vertical: true)
                 }
+
+                subscriptionSection
+
+                Section {
+                    Button("Terms of Use") { showTermsOfUse = true }
+                    Button("Privacy Policy") { showPrivacyPolicy = true }
+                }
+                .foregroundStyle(.primary)
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .sheet(isPresented: $showTermsOfUse) { TermsOfUseView() }
+            .sheet(isPresented: $showPrivacyPolicy) { PrivacyPolicyView() }
             .navigationDestination(isPresented: $showCurrencyList) {
                 CurrencyListView(selection: $currencyChoice, isPresented: $showCurrencyList)
             }
@@ -119,6 +137,61 @@ struct SettingsView: View {
                 }
             }
             .onAppear(perform: load)
+        }
+    }
+
+    // MARK: - Subscription
+
+    /// Where a subscriber finds "cancel". Until now the only route was the
+    /// App Store account page, which the app never pointed to — the source of
+    /// the "no way to cancel the trial" reviews.
+    @ViewBuilder
+    private var subscriptionSection: some View {
+        Section {
+            if subscriptions.isSubscribed {
+                LabeledContent("BridePlan Premium") {
+                    Text("Active")
+                }
+
+                if subscriptions.hasManageableSubscription {
+                    Button("Manage or cancel subscription") {
+                        showManageSubscriptions = true
+                    }
+                }
+            } else {
+                Button("Unlock everything") {
+                    dismiss()
+                    // After the sheet is gone, or the paywall cover has no
+                    // presenter to attach to.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        NotificationCenter.default.post(name: NSNotification.Name("ShowPaywall"), object: nil)
+                    }
+                }
+
+                Button {
+                    isRestoring = true
+                    Task {
+                        await subscriptions.restorePurchases()
+                        isRestoring = false
+                    }
+                } label: {
+                    HStack {
+                        Text("Restore Purchases")
+                        if isRestoring {
+                            Spacer()
+                            ProgressView()
+                        }
+                    }
+                }
+                .disabled(isRestoring)
+            }
+        } header: {
+            Text("Subscription")
+        } footer: {
+            if subscriptions.hasManageableSubscription {
+                Text("You can cancel at any time. Cancelling stops the next payment, and you keep access until the end of the period you already paid for.")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

@@ -10,6 +10,7 @@
 		BABBADD500000000000000C1 /* Singular in Frameworks */ = {isa = PBXBuildFile; productRef = BABBADD500000000000000B1 /* Singular */; };
 		BABBADD500000000000000C2 /* RevenueCat in Frameworks */ = {isa = PBXBuildFile; productRef = BABBADD500000000000000B2 /* RevenueCat */; };
 		BABBADD500000000000000C3 /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = BABBADD500000000000000B3 /* FacebookCore */; };
+		CB227670F93B297C259D9BD7 /* BridePlanWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 93741FC48923A789E0A6F284 /* BridePlanWidgetsExtension.appex */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,15 +28,44 @@
 			remoteGlobalIDString = BAF10D042E82D04E00502542;
 			remoteInfo = weddingplanner;
 		};
+		CFC70B131AE0537DA0B350B4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BAF10CFD2E82D04E00502542 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ECD986B8F76676770B827509;
+			remoteInfo = BridePlanWidgetsExtension;
+		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		321FFBC0A5B4FD4225ABD8E6 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CB227670F93B297C259D9BD7 /* BridePlanWidgetsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		93741FC48923A789E0A6F284 /* BridePlanWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BridePlanWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		BAF10D052E82D04E00502542 /* weddingplanner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = weddingplanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BAF10D192E82D05300502542 /* weddingplannerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = weddingplannerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BAF10D232E82D05300502542 /* weddingplannerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = weddingplannerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B96603E862BBCEE3C49EE887 /* Exceptions for "BridePlanWidgets" folder in "BridePlanWidgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = ECD986B8F76676770B827509 /* BridePlanWidgetsExtension */;
+		};
 		BAF10D2B2E82D05300502542 /* Exceptions for "weddingplanner" folder in "weddingplanner" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -46,6 +76,21 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		A3F508FA0C71A51F52FFCA7F /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		B16EED1FBEF82D8602FCC2E9 /* BridePlanWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B96603E862BBCEE3C49EE887 /* Exceptions for "BridePlanWidgets" folder in "BridePlanWidgetsExtension" target */,
+			);
+			path = BridePlanWidgets;
+			sourceTree = "<group>";
+		};
 		BAF10D072E82D04E00502542 /* weddingplanner */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -56,17 +101,28 @@
 		};
 		BAF10D1C2E82D05300502542 /* weddingplannerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = weddingplannerTests;
 			sourceTree = "<group>";
 		};
 		BAF10D262E82D05300502542 /* weddingplannerUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = weddingplannerUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		54ADA12374EC099CF5A68F24 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BAF10D022E82D04E00502542 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -98,6 +154,8 @@
 			isa = PBXGroup;
 			children = (
 				BAF10D072E82D04E00502542 /* weddingplanner */,
+				A3F508FA0C71A51F52FFCA7F /* Shared */,
+				B16EED1FBEF82D8602FCC2E9 /* BridePlanWidgets */,
 				BAF10D1C2E82D05300502542 /* weddingplannerTests */,
 				BAF10D262E82D05300502542 /* weddingplannerUITests */,
 				BAF10D062E82D04E00502542 /* Products */,
@@ -110,6 +168,7 @@
 				BAF10D052E82D04E00502542 /* weddingplanner.app */,
 				BAF10D192E82D05300502542 /* weddingplannerTests.xctest */,
 				BAF10D232E82D05300502542 /* weddingplannerUITests.xctest */,
+				93741FC48923A789E0A6F284 /* BridePlanWidgetsExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -124,13 +183,16 @@
 				BAF10D012E82D04E00502542 /* Sources */,
 				BAF10D022E82D04E00502542 /* Frameworks */,
 				BAF10D032E82D04E00502542 /* Resources */,
+				321FFBC0A5B4FD4225ABD8E6 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7B9014C80D9B4C99777B040E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BAF10D072E82D04E00502542 /* weddingplanner */,
+				A3F508FA0C71A51F52FFCA7F /* Shared */,
 			);
 			name = weddingplanner;
 			packageProductDependencies = (
@@ -159,8 +221,6 @@
 				BAF10D1C2E82D05300502542 /* weddingplannerTests */,
 			);
 			name = weddingplannerTests;
-			packageProductDependencies = (
-			);
 			productName = weddingplannerTests;
 			productReference = BAF10D192E82D05300502542 /* weddingplannerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -182,11 +242,30 @@
 				BAF10D262E82D05300502542 /* weddingplannerUITests */,
 			);
 			name = weddingplannerUITests;
-			packageProductDependencies = (
-			);
 			productName = weddingplannerUITests;
 			productReference = BAF10D232E82D05300502542 /* weddingplannerUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		ECD986B8F76676770B827509 /* BridePlanWidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 513878ECE8227496AE354A69 /* Build configuration list for PBXNativeTarget "BridePlanWidgetsExtension" */;
+			buildPhases = (
+				BAAB92B3B4D54C4678A131E4 /* Sources */,
+				54ADA12374EC099CF5A68F24 /* Frameworks */,
+				60BF29380F01A8B787C8FAB5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B16EED1FBEF82D8602FCC2E9 /* BridePlanWidgets */,
+				A3F508FA0C71A51F52FFCA7F /* Shared */,
+			);
+			name = BridePlanWidgetsExtension;
+			productName = BridePlanWidgetsExtension;
+			productReference = 93741FC48923A789E0A6F284 /* BridePlanWidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -208,6 +287,9 @@
 					BAF10D222E82D05300502542 = {
 						CreatedOnToolsVersion = 16.2;
 						TestTargetID = BAF10D042E82D04E00502542;
+					};
+					ECD986B8F76676770B827509 = {
+						CreatedOnToolsVersion = 16.2;
 					};
 				};
 			};
@@ -263,11 +345,19 @@
 				BAF10D042E82D04E00502542 /* weddingplanner */,
 				BAF10D182E82D05300502542 /* weddingplannerTests */,
 				BAF10D222E82D05300502542 /* weddingplannerUITests */,
+				ECD986B8F76676770B827509 /* BridePlanWidgetsExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		60BF29380F01A8B787C8FAB5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BAF10D032E82D04E00502542 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -292,6 +382,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		BAAB92B3B4D54C4678A131E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BAF10D012E82D04E00502542 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -316,6 +413,15 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		7B9014C80D9B4C99777B040E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = BridePlanWidgetsExtension;
+			platformFilters = (
+				ios,
+			);
+			target = ECD986B8F76676770B827509 /* BridePlanWidgetsExtension */;
+			targetProxy = CFC70B131AE0537DA0B350B4 /* PBXContainerItemProxy */;
+		};
 		BAF10D1B2E82D05300502542 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = BAF10D042E82D04E00502542 /* weddingplanner */;
@@ -329,6 +435,36 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		007C0F1F289554A06DBAA3FC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BridePlanWidgets/BridePlanWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				DEVELOPMENT_TEAM = 278224X5RW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BridePlanWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BridePlan;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = com.manuelworlitzer.weddingplanner.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		BAF10D2D2E82D05300502542 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -336,13 +472,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = weddingplanner/weddingplanner.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_ASSET_PATHS = "\"weddingplanner/Preview Content\"";
 				DEVELOPMENT_TEAM = 278224X5RW;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = weddingplanner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BridePlan;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -377,13 +514,14 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = weddingplanner/weddingplanner.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_ASSET_PATHS = "\"weddingplanner/Preview Content\"";
 				DEVELOPMENT_TEAM = 278224X5RW;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = weddingplanner/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BridePlan;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -530,7 +668,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 278224X5RW;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
@@ -553,7 +691,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 278224X5RW;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
@@ -575,7 +713,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 278224X5RW;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
@@ -597,7 +735,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 278224X5RW;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
@@ -615,9 +753,48 @@
 			};
 			name = Release;
 		};
+		D5FB0C4FCF988A8065AD73F9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = BridePlanWidgets/BridePlanWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 17;
+				DEVELOPMENT_TEAM = 278224X5RW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BridePlanWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BridePlan;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.8;
+				PRODUCT_BUNDLE_IDENTIFIER = com.manuelworlitzer.weddingplanner.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		513878ECE8227496AE354A69 /* Build configuration list for PBXNativeTarget "BridePlanWidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				007C0F1F289554A06DBAA3FC /* Debug */,
+				D5FB0C4FCF988A8065AD73F9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		BAF10D002E82D04E00502542 /* Build configuration list for PBXProject "weddingplanner" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

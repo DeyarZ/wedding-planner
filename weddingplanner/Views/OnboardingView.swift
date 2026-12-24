@@ -10,7 +10,7 @@ import FacebookCore
 /// screens themselves live in `Views/Onboarding/`; this type only owns the
 /// order, the progress bar and the funnel event.
 struct OnboardingView: View {
-    @State private var step: OnboardingStep = .welcome
+    @State private var step: OnboardingStep = OnboardingView.initialStep
     @StateObject private var data = OnboardingData()
 
     var onComplete: (() -> Void)?
@@ -21,16 +21,32 @@ struct OnboardingView: View {
 
     static var screenCount: Int { OnboardingStep.allCases.count }
 
+    /// Debug builds can start on any screen (`-debugOnboardingStep 17`).
+    private static var initialStep: OnboardingStep {
+        #if DEBUG
+        if let step = OnboardingStep(rawValue: UserDefaults.standard.integer(forKey: "debugOnboardingStep")) {
+            return step
+        }
+        #endif
+        return .welcome
+    }
+
     var body: some View {
         ZStack(alignment: .top) {
-            TabView(selection: $step) {
-                ForEach(OnboardingStep.allCases, id: \.self) { screen in
-                    view(for: screen)
-                        .tag(screen)
-                }
-            }
-            .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-            .ignoresSafeArea(.all)
+            // One screen at a time, moved by the buttons only. This used to be
+            // a paged TabView, which also let people swipe forward past the
+            // required questions (names, date) and past every payoff straight
+            // to the paywall. There is deliberately no gesture here.
+            view(for: step)
+                .id(step)
+                .transition(.asymmetric(
+                    insertion: .move(edge: .trailing).combined(with: .opacity),
+                    removal: .move(edge: .leading).combined(with: .opacity)
+                ))
+                // Each screen paints its own full-bleed background and lays its
+                // content out inside the safe area. The keyboard must not
+                // squeeze that layout (it did not inside the old pager either).
+                .ignoresSafeArea(.keyboard)
 
             if step.showsProgress {
                 OnboardingProgressBar(progress: step.progress)
@@ -39,7 +55,17 @@ struct OnboardingView: View {
             }
         }
         .environmentObject(data)
-        .onAppear { track(.welcome) }
+        .onAppear {
+            track(step)
+            #if DEBUG
+            // `-debugOnboardingAutoAdvance YES` taps "continue" once after two
+            // seconds, to check a transition without touching the simulator.
+            if UserDefaults.standard.bool(forKey: "debugOnboardingAutoAdvance") {
+                let from = step
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { advance(from: from) }
+            }
+            #endif
+        }
         .onChange(of: step) { _, newStep in track(newStep) }
     }
 

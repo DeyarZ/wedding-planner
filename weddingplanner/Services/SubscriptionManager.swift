@@ -13,7 +13,20 @@ class SubscriptionManager: NSObject, ObservableObject {
     @Published var errorMessage: String?
 
     var isSubscribed: Bool {
-        customerInfo?.entitlements[Config.premiumEntitlementID]?.isActive == true
+        #if DEBUG
+        // `-debugPremium YES` unlocks the app in debug builds only.
+        if UserDefaults.standard.bool(forKey: "debugPremium") { return true }
+        #endif
+        return customerInfo?.entitlements[Config.premiumEntitlementID]?.isActive == true
+    }
+
+    /// True while access comes from a renewing plan or a free trial (it has an
+    /// end date). False for the one-time "Forever" unlock, which has nothing
+    /// to manage or cancel.
+    var hasManageableSubscription: Bool {
+        guard let entitlement = customerInfo?.entitlements[Config.premiumEntitlementID],
+              entitlement.isActive else { return false }
+        return entitlement.expirationDate != nil
     }
 
     // MARK: - Offering / package access

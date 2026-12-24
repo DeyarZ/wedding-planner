@@ -76,10 +76,15 @@ enum OnboardingStep: Int, CaseIterable {
 
     /// 0…1 position in the flow, used by the thin progress bar. Deliberately
     /// never rendered as "3 of 26".
+    ///
+    /// The bar starts visibly filled: it first shows on the third screen, and a
+    /// bar that opens near zero reads as "this is long". A head start on the
+    /// same amount of work is what moves completion (endowed progress).
     var progress: Double {
         let total = Double(OnboardingStep.allCases.count - 1)
         guard total > 0 else { return 1 }
-        return Double(rawValue) / total
+        let headStart = 0.14
+        return headStart + (1 - headStart) * (Double(rawValue) / total)
     }
 
     var next: OnboardingStep? { OnboardingStep(rawValue: rawValue + 1) }
@@ -226,6 +231,42 @@ enum PlanningParty: String, CaseIterable, Identifiable {
     }
 }
 
+/// How far the couple is with the venue. Replaces a free-text field: one tap
+/// instead of a keyboard, and the answer changes which venue tasks are seeded.
+/// The venue's name itself is set in Settings whenever they have one.
+enum VenueStatus: String, CaseIterable, Identifiable {
+    case booked, shortlist, looking, noIdea
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .booked:    return "It's booked"
+        case .shortlist: return "We have a shortlist"
+        case .looking:   return "Still looking"
+        case .noIdea:    return "No idea yet"
+        }
+    }
+
+    var subtitle: LocalizedStringKey {
+        switch self {
+        case .booked:    return "Place and date are confirmed"
+        case .shortlist: return "A few favourites, nothing signed"
+        case .looking:   return "Open to ideas and viewings"
+        case .noIdea:    return "We'll start from scratch"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .booked:    return "checkmark.seal.fill"
+        case .shortlist: return "list.star"
+        case .looking:   return "binoculars.fill"
+        case .noIdea:    return "sparkles"
+        }
+    }
+}
+
 // MARK: - Currency
 
 /// Locale-aware money formatting for the onboarding flow.
@@ -315,6 +356,7 @@ final class OnboardingData: ObservableObject {
     @Published var guestBand: GuestBand?
     @Published var budget: Double = 0
     @Published var venue: String = ""
+    @Published var venueStatus: VenueStatus?
     @Published var stressors: Set<Stressor> = []
     @Published var priorities: Set<String> = []
     @Published var party: PlanningParty?
@@ -370,6 +412,7 @@ final class OnboardingData: ObservableObject {
         OnboardingChecklist.tasks(
             daysUntilWedding: daysUntilWedding,
             stage: stage ?? .earlyPlanning,
+            venueStatus: venueStatus,
             priorities: priorities,
             stressors: stressors
         )

@@ -114,7 +114,7 @@ struct PaywallView: View {
                     Button(action: restorePurchases) {
                         Text("Restore Purchases")
                             .font(.system(size: 14, weight: .regular))
-                            .foregroundColor(Color(hex: "9B9B9B"))
+                            .foregroundColor(Color(hex: "6B6B6B"))
                             .underline()
                     }
                     .padding(.top, 8)
@@ -126,7 +126,7 @@ struct PaywallView: View {
                         }) {
                             Text("Terms of Use")
                                 .font(.system(size: 12, weight: .regular))
-                                .foregroundColor(Color(hex: "9B9B9B"))
+                                .foregroundColor(Color(hex: "6B6B6B"))
                                 .underline()
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
@@ -134,14 +134,14 @@ struct PaywallView: View {
 
                         Text(" & ")
                             .font(.system(size: 12, weight: .regular))
-                            .foregroundColor(Color(hex: "9B9B9B"))
+                            .foregroundColor(Color(hex: "6B6B6B"))
 
                         Button(action: {
                             showPrivacyPolicy = true
                         }) {
                             Text("Privacy Policy")
                                 .font(.system(size: 12, weight: .regular))
-                                .foregroundColor(Color(hex: "9B9B9B"))
+                                .foregroundColor(Color(hex: "6B6B6B"))
                                 .underline()
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
@@ -161,18 +161,7 @@ struct PaywallView: View {
                 // (and further down in German) — every buyer had to scroll to
                 // find the button. Pinned, the button and the billing terms of
                 // whichever card is selected are always on screen.
-                VStack(spacing: 10) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(Color(hex: "2C2C2C"))
-                        Text(trustText)
-                            .font(.system(size: 14, weight: .regular, design: .serif))
-                            .foregroundColor(Color(hex: "2C2C2C"))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
+                VStack(spacing: 8) {
                     // Purchase button
                     Button(action: {
                         purchaseSubscription()
@@ -188,7 +177,7 @@ struct PaywallView: View {
                                     .foregroundColor(.white)
 
                                 Text(ctaTitle)
-                                    .font(.system(size: 18, weight: .medium))
+                                    .font(.system(size: 18, weight: .semibold))
                                     .foregroundColor(.white)
                                     .lineLimit(2)
                                     .minimumScaleFactor(0.7)
@@ -200,21 +189,38 @@ struct PaywallView: View {
                         .background(
                             Capsule()
                                 .fill(
+                                    // Darker than the brand blush: white
+                                    // 18pt text on #D4B5A9 was 1.9:1.
                                     LinearGradient(
-                                        colors: [Color(hex: "D4B5A9"), Color(hex: "B89B91")],
+                                        colors: [Color(hex: "A5877C"), Color(hex: "8C6F65")],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )
                                 )
                         )
-                        .shadow(color: Color(hex: "B89B91").opacity(0.3), radius: 12, y: 6)
+                        .shadow(color: Color(hex: "8C6F65").opacity(0.3), radius: 12, y: 6)
                     }
                     .disabled(isPurchasing)
 
+                    // What is billed and when sits directly under the button in
+                    // the darkest ink of the footer (guideline 3.1.2). The "no
+                    // payment now" reassurance is the quiet line, not the loud
+                    // one.
                     summaryText
-                        .foregroundColor(Color(hex: "9B9B9B"))
+                        .foregroundColor(Color(hex: "2C2C2C"))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+
+                    HStack(spacing: 5) {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(trustText)
+                            .font(.system(size: 12, weight: .regular))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundColor(Color(hex: "6B6B6B"))
+                    .accessibilityElement(children: .combine)
                 }
                 .padding(.horizontal, 32)
                 .padding(.top, 12)
@@ -352,7 +358,7 @@ struct PaywallView: View {
     private var summaryText: Text {
         guard let plan = selectedPlan else { return Text("") }
         return Text(plan.summary)
-            .font(.system(size: 15, weight: .regular, design: .serif))
+            .font(.system(size: 15, weight: .medium, design: .serif))
     }
 
     private var trustText: String {
@@ -604,7 +610,15 @@ struct PaywallPlan: Identifiable {
         if kind == .lifetime {
             return String(localized: "Pay once, yours until the big day & beyond")
         }
-        return recurringPriceText
+        // The billed price is the headline on the right, so the left side
+        // carries the weekly equivalent instead of repeating it.
+        return weeklyEquivalent ?? recurringPriceText
+    }
+
+    /// Third, smallest line on the card: the weekly equivalent for plans whose
+    /// subtitle is already taken by the trial terms.
+    var footnote: String? {
+        trialDays != nil ? weeklyEquivalent : nil
     }
 
     /// Line under the CTA for the selected plan.
@@ -624,19 +638,29 @@ struct PaywallPlan: Identifiable {
         SubscriptionManager.localizedPricePerWeek(for: product)
     }
 
-    /// Big number on the right of the card.
+    /// "≈ €0.96/week". A convenience figure only: it is never the largest
+    /// price on the card, because it is not what the App Store charges.
+    var weeklyEquivalent: String? {
+        guard let perWeek = pricePerWeek else { return nil }
+        return "≈ " + String(format: String(localized: "%@/week"), perWeek)
+    }
+
+    /// Big number on the right of the card: always the amount that is actually
+    /// billed. Showing the per-week equivalent here, with the real price in
+    /// small print, is the pattern App Review rejects under 3.1.2(c).
     var priceHeadline: String {
-        pricePerWeek ?? product.localizedPriceString
+        product.localizedPriceString
     }
 
     var priceCaption: String {
-        if pricePerWeek != nil { return String(localized: "per week") }
         switch kind {
-        case .weekly: return String(localized: "per week")
+        case .annual: return String(localized: "per year")
         case .monthly: return String(localized: "per month")
+        case .weekly: return String(localized: "per week")
+        case .sixMonth: return String(localized: "every 6 months")
+        case .threeMonth: return String(localized: "every 3 months")
         case .lifetime: return String(localized: "one-time")
         case .other: return ""
-        default: return ""
         }
     }
 }
@@ -665,9 +689,17 @@ struct PlanRowCard: View {
 
                     Text(plan.subtitle)
                         .font(.system(size: 13, weight: .regular))
-                        .foregroundColor(Color(hex: "6B6B6B"))
+                        .foregroundColor(Color(hex: "4A4A4A"))
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
+
+                    if let footnote = plan.footnote {
+                        Text(footnote)
+                            .font(.system(size: 12, weight: .regular))
+                            .foregroundColor(Color(hex: "6B6B6B"))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
+                    }
                 }
 
                 Spacer(minLength: 8)
@@ -682,7 +714,7 @@ struct PlanRowCard: View {
                     if !plan.priceCaption.isEmpty {
                         Text(plan.priceCaption)
                             .font(.system(size: 12, weight: .regular))
-                            .foregroundColor(Color(hex: "9B9B9B"))
+                            .foregroundColor(Color(hex: "6B6B6B"))
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
                             .multilineTextAlignment(.trailing)
@@ -693,7 +725,7 @@ struct PlanRowCard: View {
                 // Polish plan name wraps instead of clipping the number.
                 .layoutPriority(1)
             }
-            .padding(.vertical, 18)
+            .padding(.vertical, 15)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
             .background(
@@ -729,6 +761,9 @@ struct PlanRowCard: View {
             .scaleEffect(isSelected ? 1.01 : 1.0)
         }
         .buttonStyle(PlainButtonStyle())
+        // One element per plan: "Yearly, 7 days free, then …, selected".
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
 

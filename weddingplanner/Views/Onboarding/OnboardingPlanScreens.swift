@@ -17,15 +17,32 @@ struct OnboardingBuildingPlanScreen: View {
     @State private var stepIndex = 0
     @State private var shown = false
     @State private var timer: Timer?
+    /// `steps`, resolved once when the run starts (it walks the checklist).
+    @State private var lines: [String] = []
 
+    /// The work, spelled out in the couple's own answers. A generic ramp says
+    /// nothing; the wait only reads as effort when it shows what is being done
+    /// with what they just told us.
     private var steps: [String] {
-        [
-            String(localized: "Reading your date…"),
-            String(localized: "Laying out your checklist…"),
-            String(localized: "Splitting \(data.formattedBudget) across 12 categories…"),
-            String(localized: "Preparing your guest list…"),
-            String(localized: "Almost ready…")
-        ]
+        var lines: [String] = []
+        lines.append(data.hasDate
+            ? String(localized: "Dating every task back from \(data.formattedDate)…")
+            : String(localized: "Planning against a flexible twelve-month horizon…"))
+        lines.append(String(localized: "Putting \(data.taskCount) tasks in the right order…"))
+        switch data.venueStatus {
+        case .booked:
+            lines.append(String(localized: "Your venue is booked, so the venue hunt is off your list…"))
+        case .shortlist:
+            lines.append(String(localized: "Moving your venue viewings to the top…"))
+        case .looking, .noIdea, .none:
+            lines.append(String(localized: "Starting with the venue search…"))
+        }
+        if data.budget > 0 {
+            lines.append(String(localized: "Splitting \(data.formattedBudget) across 12 categories…"))
+        }
+        lines.append(String(localized: "Sizing the guest list for \(data.guestCount) guests…"))
+        lines.append(String(localized: "Almost ready…"))
+        return lines
     }
 
     var body: some View {
@@ -76,7 +93,7 @@ struct OnboardingBuildingPlanScreen: View {
 
                 Spacer().frame(height: 18)
 
-                Text(steps[min(stepIndex, steps.count - 1)])
+                Text(lines.isEmpty ? "" : lines[min(stepIndex, lines.count - 1)])
                     .font(.system(size: 15, weight: .regular, design: .serif))
                     .foregroundColor(OnboardingStyle.inkSoft)
                     .multilineTextAlignment(.center)
@@ -109,7 +126,10 @@ struct OnboardingBuildingPlanScreen: View {
 
     private func start() {
         guard timer == nil else { return }
-        let total = 3.2
+        let steps = self.steps
+        lines = steps
+        // Long enough to read each line once (about a second per line).
+        let total = 5.6
         let tick = 0.05
         var elapsed: Double = 0
 

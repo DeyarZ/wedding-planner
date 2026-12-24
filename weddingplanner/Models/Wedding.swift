@@ -28,10 +28,12 @@ final class Wedding {
         self.updatedAt = Date()
     }
     
+    /// Whole calendar days until the wedding day. Counted from midnight to
+    /// midnight: measuring from "now" made the number depend on the time of
+    /// day, so the dashboard could show one day fewer than onboarding (and the
+    /// Home Screen widget) for the same date.
     var daysUntilWedding: Int {
-        let calendar = Calendar.current
-        let days = calendar.dateComponents([.day], from: Date(), to: date).day ?? 0
-        return max(0, days)
+        max(0, WeddingWidgetSnapshot.calendarDays(from: Date(), to: date))
     }
     
     var totalSpent: Double {
