@@ -162,6 +162,17 @@ struct PaywallView: View {
                 // find the button. Pinned, the button and the billing terms of
                 // whichever card is selected are always on screen.
                 VStack(spacing: 8) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text(trustText)
+                            .font(.system(size: 14, weight: .medium))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundColor(Color(hex: "2C2C2C"))
+                    .accessibilityElement(children: .combine)
+
                     // Purchase button
                     Button(action: {
                         purchaseSubscription()
@@ -203,24 +214,12 @@ struct PaywallView: View {
                     .disabled(isPurchasing)
 
                     // What is billed and when sits directly under the button in
-                    // the darkest ink of the footer (guideline 3.1.2). The "no
-                    // payment now" reassurance is the quiet line, not the loud
-                    // one.
+                    // full ink (guideline 3.1.2), larger than the reassurance
+                    // line above the button.
                     summaryText
                         .foregroundColor(Color(hex: "2C2C2C"))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-
-                    HStack(spacing: 5) {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .semibold))
-                        Text(trustText)
-                            .font(.system(size: 12, weight: .regular))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .foregroundColor(Color(hex: "6B6B6B"))
-                    .accessibilityElement(children: .combine)
                 }
                 .padding(.horizontal, 32)
                 .padding(.top, 12)
@@ -602,23 +601,16 @@ struct PaywallPlan: Identifiable {
         }
     }
 
-    /// Line under the plan title on the card.
-    var subtitle: String {
+    /// Line under the plan title on the card. Nil when the weekly equivalent
+    /// already fills that spot.
+    var subtitle: String? {
         if let days = trialDays {
             return String(format: String(localized: "%1$lld days free, then %2$@"), days, recurringPriceText)
         }
         if kind == .lifetime {
             return String(localized: "Pay once, yours until the big day & beyond")
         }
-        // The billed price is the headline on the right, so the left side
-        // carries the weekly equivalent instead of repeating it.
-        return weeklyEquivalent ?? recurringPriceText
-    }
-
-    /// Third, smallest line on the card: the weekly equivalent for plans whose
-    /// subtitle is already taken by the trial terms.
-    var footnote: String? {
-        trialDays != nil ? weeklyEquivalent : nil
+        return weeklyEquivalent == nil ? recurringPriceText : nil
     }
 
     /// Line under the CTA for the selected plan.
@@ -638,8 +630,8 @@ struct PaywallPlan: Identifiable {
         SubscriptionManager.localizedPricePerWeek(for: product)
     }
 
-    /// "≈ €0.96/week". A convenience figure only: it is never the largest
-    /// price on the card, because it is not what the App Store charges.
+    /// "≈ €0.96/week". Easy to read, but always clearly smaller than the
+    /// billed price, because it is not what the App Store charges (3.1.2(c)).
     var weeklyEquivalent: String? {
         guard let perWeek = pricePerWeek else { return nil }
         return "≈ " + String(format: String(localized: "%@/week"), perWeek)
@@ -687,16 +679,18 @@ struct PlanRowCard: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    Text(plan.subtitle)
-                        .font(.system(size: 13, weight: .regular))
-                        .foregroundColor(Color(hex: "4A4A4A"))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
+                    if let subtitle = plan.subtitle {
+                        Text(subtitle)
+                            .font(.system(size: 13, weight: .regular))
+                            .foregroundColor(Color(hex: "4A4A4A"))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
+                    }
 
-                    if let footnote = plan.footnote {
-                        Text(footnote)
-                            .font(.system(size: 12, weight: .regular))
-                            .foregroundColor(Color(hex: "6B6B6B"))
+                    if let weekly = plan.weeklyEquivalent {
+                        Text(weekly)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(Color(hex: "2C2C2C"))
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.leading)
                     }
