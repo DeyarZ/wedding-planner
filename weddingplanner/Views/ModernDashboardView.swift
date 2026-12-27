@@ -71,7 +71,7 @@ struct CountdownHeroCard: View {
                     
                     Text("DAYS TO GO")
                         .font(.caption)
-                        .tracking(2)
+                        .letterSpacing(2)
                         .foregroundColor(.secondary)
                 }
             }

@@ -216,7 +216,7 @@ struct VendorCardView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(vendor.category.rawValue.uppercased())
                                 .font(.caption)
-                                .tracking(2)
+                                .letterSpacing(2)
                                 .foregroundColor(.white.opacity(0.8))
                             
                             Text(vendor.name)

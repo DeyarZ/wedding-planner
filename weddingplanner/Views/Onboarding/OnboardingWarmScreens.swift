@@ -90,9 +90,9 @@ struct OnboardingSocialProofScreen: View {
                     VStack(spacing: 6) {
                         HStack(spacing: 4) {
                             ForEach(0..<5, id: \.self) { index in
-                                Image(systemName: "star.fill")
+                                Image(systemName: "heart.fill")
                                     .font(.system(size: 15))
-                                    .foregroundColor(OnboardingStyle.gold)
+                                    .foregroundColor(OnboardingStyle.blush)
                                     .scaleEffect(index < starsShown ? 1 : 0.3)
                                     .opacity(index < starsShown ? 1 : 0)
                                     .animation(.spring(response: 0.4, dampingFraction: 0.6), value: starsShown)

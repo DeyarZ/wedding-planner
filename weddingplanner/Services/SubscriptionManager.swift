@@ -11,6 +11,9 @@ class SubscriptionManager: NSObject, ObservableObject {
     @Published private(set) var customerInfo: CustomerInfo?
     @Published private(set) var isLoading = false
     @Published var errorMessage: String?
+    /// Products whose free trial this Apple Account has already used up. The
+    /// store then charges immediately, so nothing in the app may say "free".
+    @Published private(set) var trialIneligibleProductIDs: Set<String> = []
 
     var isSubscribed: Bool {
         #if DEBUG
@@ -184,11 +187,24 @@ class SubscriptionManager: NSObject, ObservableObject {
 
     func loadOfferings() async {
         do {
-            offerings = try await Purchases.shared.offerings()
+            let loaded = try await Purchases.shared.offerings()
+            // Eligibility first, so the paywall never flashes a trial that this
+            // account cannot get.
+            await refreshTrialEligibility(for: loaded)
+            offerings = loaded
         } catch {
             Self.trackFailure("offerings_failed", prefix: "of", error: error)
             print("[SubscriptionManager] Failed to load offerings: \(error)")
         }
+    }
+
+    private func refreshTrialEligibility(for offerings: Offerings) async {
+        let ids = Set(offerings.all.values.flatMap(\.availablePackages)
+            .filter { Self.trialDays(for: $0) != nil }
+            .map(\.storeProduct.productIdentifier))
+        guard !ids.isEmpty else { return }
+        let result = await Purchases.shared.checkTrialOrIntroDiscountEligibility(productIdentifiers: Array(ids))
+        trialIneligibleProductIDs = Set(result.filter { $0.value.status == .ineligible }.keys)
     }
 
     func updateSubscriptionStatus() async {
@@ -214,6 +230,14 @@ class SubscriptionManager: NSObject, ObservableObject {
 
                 if !isSubscribed {
                     await updateSubscriptionStatus()
+                }
+
+                // Onboarding promises a reminder before the trial ends. Only a
+                // trial that really started has an end to remind about.
+                if let entitlement = customerInfo?.entitlements[Config.premiumEntitlementID],
+                   entitlement.isActive, entitlement.periodType == .trial,
+                   let end = entitlement.expirationDate {
+                    TrialNotificationManager.shared.scheduleTrialEndReminder(trialEnd: end)
                 }
 
                 let product = package.storeProduct
@@ -242,7 +266,11 @@ class SubscriptionManager: NSObject, ObservableObject {
             return false
         } catch {
             Self.trackFailure("purchase_failed", prefix: "pf", error: error, extra: ["product": productID])
-            errorMessage = "Purchase failed: \(error.localizedDescription)"
+            // Cancelling, or waiting for a parent's approval, is not a failure.
+            switch (error as? ErrorCode) ?? .unknownError {
+            case .purchaseCancelledError, .paymentPendingError: break
+            default: errorMessage = String(localized: "The purchase didn't go through. Please try again.")
+            }
             isLoading = false
             print("[SubscriptionManager] Purchase failed: \(error)")
             return false
@@ -257,10 +285,10 @@ class SubscriptionManager: NSObject, ObservableObject {
             customerInfo = try await Purchases.shared.restorePurchases()
             isLoading = false
             if !isSubscribed {
-                errorMessage = "No active subscription found on this Apple ID."
+                errorMessage = String(localized: "No previous purchase was found for this Apple Account.")
             }
         } catch {
-            errorMessage = "Failed to restore purchases: \(error.localizedDescription)"
+            errorMessage = String(localized: "Your purchases couldn't be restored. Please try again.")
             isLoading = false
             print("[SubscriptionManager] Restore failed: \(error)")
         }
@@ -325,26 +353,23 @@ class SubscriptionManager: NSObject, ObservableObject {
         return days
     }
 
-    /// The trial length that drives app-level logic (reminder scheduling, trial
-    /// copy outside the paywall). Reads the default (pre-selected) package
-    /// first, then anything else in the offering that has a trial, and only
-    /// falls back to `Config.fallbackTrialDays` before offerings have loaded.
-    /// Everything that talks about "the trial" must go through this so the app
-    /// can never contradict the App Store.
-    var trialDurationDays: Int {
-        trialDurationDaysIfAny ?? Config.fallbackTrialDays
+    /// Trial length this user can actually get on `package`, or `nil` when the
+    /// product has no trial or this Apple Account has already used it.
+    func availableTrialDays(for package: Package) -> Int? {
+        guard !trialIneligibleProductIDs.contains(package.storeProduct.productIdentifier) else { return nil }
+        return Self.trialDays(for: package)
     }
 
-    /// Same as `trialDurationDays` but without the fallback: `nil` means the
-    /// current offering genuinely has no free trial. Surfaces that need to
-    /// render a no-trial variant (the onboarding trial-timeline screen) must
-    /// use this, otherwise they would promise a trial the store does not give.
+    /// The trial length for trial copy outside the paywall. Reads the default
+    /// (pre-selected) package first, then anything else in the offering that has
+    /// a trial. `nil` means there is no free trial for this user, and the caller
+    /// must render its no-trial variant so the app never contradicts the store.
     var trialDurationDaysIfAny: Int? {
-        if let package = defaultPackage, let days = Self.trialDays(for: package) {
+        if let package = defaultPackage, let days = availableTrialDays(for: package) {
             return days
         }
         for package in availablePackages {
-            if let days = Self.trialDays(for: package) { return days }
+            if let days = availableTrialDays(for: package) { return days }
         }
         return nil
     }

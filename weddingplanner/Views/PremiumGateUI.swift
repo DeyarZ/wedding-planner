@@ -158,7 +158,7 @@ struct PremiumLockBadge: View {
             if !compact {
                 Text("Premium")
                     .font(.system(size: 9, weight: .semibold))
-                    .tracking(0.5)
+                    .letterSpacing(0.5)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

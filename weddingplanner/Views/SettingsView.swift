@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var showTermsOfUse = false
     @State private var showPrivacyPolicy = false
     @State private var isRestoring = false
+    @State private var alertMessage: String?
 
     @State private var coupleNames = ""
     @State private var weddingDate = Date()
@@ -118,6 +119,7 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .storeMessageAlert($alertMessage)
             .sheet(isPresented: $showTermsOfUse) { TermsOfUseView() }
             .sheet(isPresented: $showPrivacyPolicy) { PrivacyPolicyView() }
             .navigationDestination(isPresented: $showCurrencyList) {
@@ -173,6 +175,7 @@ struct SettingsView: View {
                     Task {
                         await subscriptions.restorePurchases()
                         isRestoring = false
+                        alertMessage = subscriptions.errorMessage
                     }
                 } label: {
                     HStack {

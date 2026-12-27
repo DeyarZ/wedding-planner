@@ -19,6 +19,7 @@ struct ForeverUpsellView: View {
 
     @EnvironmentObject var subscriptionManager: SubscriptionManager
     @State private var isPurchasing = false
+    @State private var alertMessage: String?
 
     private var priceText: String { package.storeProduct.localizedPriceString }
 
@@ -165,8 +166,8 @@ struct ForeverUpsellView: View {
                         // lifetime purchase does NOT cancel the subscription
                         // they bought thirty seconds ago — only they can.
                         Text("Your current plan stays active until you cancel it in the App Store.")
-                            .font(.system(size: 12, weight: .regular))
-                            .foregroundColor(Color(hex: "9B9B9B"))
+                            .font(.system(size: 13, weight: .regular))
+                            .foregroundColor(Color(hex: "4A4A4A"))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -187,6 +188,7 @@ struct ForeverUpsellView: View {
                 }
             }
         }
+        .storeMessageAlert($alertMessage)
         .onAppear {
             Analytics.foreverUpsellViewed()
         }
@@ -205,7 +207,10 @@ struct ForeverUpsellView: View {
         Task {
             let success = await subscriptionManager.purchase(package)
             isPurchasing = false
-            guard success else { return }
+            guard success else {
+                alertMessage = subscriptionManager.errorMessage
+                return
+            }
 
             Analytics.foreverUpsellPurchased()
             isPresented = false

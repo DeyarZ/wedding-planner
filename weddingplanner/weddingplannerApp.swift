@@ -89,6 +89,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         SubscriptionManager.configure()
+        TrialNotificationManager.shared.cancelLegacyTrialReminders()
 
         // Meta SDK: set credentials from Config so the user only edits Config.swift.
         Settings.shared.appID = Config.metaAppID

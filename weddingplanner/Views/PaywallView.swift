@@ -34,6 +34,7 @@ struct PaywallView: View {
     @State private var dismissalPurchase: Package?
     @State private var showForeverUpsell = false
     @State private var foreverPackage: Package?
+    @State private var alertMessage: String?
 
     var body: some View {
         ZStack {
@@ -258,6 +259,7 @@ struct PaywallView: View {
                 .padding(.top, 14)
             }
         }
+        .storeMessageAlert($alertMessage)
         .sheet(isPresented: $showTermsOfUse) {
             TermsOfUseView()
         }
@@ -309,7 +311,9 @@ struct PaywallView: View {
     /// One card per package in the current RevenueCat offering, already in
     /// display order. Empty until offerings have loaded.
     private var plans: [PaywallPlan] {
-        subscriptionManager.availablePackages.map(PaywallPlan.init)
+        subscriptionManager.availablePackages.map {
+            PaywallPlan(package: $0, trialDays: subscriptionManager.availableTrialDays(for: $0))
+        }
     }
 
     /// The card that is highlighted. Defaults to whatever the offering says is
@@ -405,7 +409,6 @@ struct PaywallView: View {
     /// close the paywall.
     private func handlePurchase(of package: Package) {
         didPurchase = true
-        TrialNotificationManager.shared.cancelTrialReminders()
         WinBackNotificationManager.shared.cancel()
         presentForeverUpsellOrDismiss(after: package)
     }
@@ -443,6 +446,8 @@ struct PaywallView: View {
             isPurchasing = false
             if success && subscriptionManager.isSubscribed {
                 handlePurchase(of: package)
+            } else {
+                alertMessage = subscriptionManager.errorMessage
             }
         }
     }
@@ -454,10 +459,23 @@ struct PaywallView: View {
                 didPurchase = true
                 // A restore is not a fresh purchase — no upsell, just get out
                 // of the way.
-                TrialNotificationManager.shared.cancelTrialReminders()
                 WinBackNotificationManager.shared.cancel()
                 isPresented = false
+            } else {
+                alertMessage = subscriptionManager.errorMessage
             }
+        }
+    }
+}
+
+extension View {
+    /// Tells the user why a purchase or restore did nothing.
+    func storeMessageAlert(_ message: Binding<String?>) -> some View {
+        alert(message.wrappedValue ?? "", isPresented: Binding(
+            get: { message.wrappedValue != nil },
+            set: { if !$0 { message.wrappedValue = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
         }
     }
 }
@@ -560,8 +578,9 @@ struct PaywallPlan: Identifiable {
     let package: Package
     let kind: SubscriptionManager.PlanKind
 
-    init(package: Package) {
+    init(package: Package, trialDays: Int?) {
         self.package = package
+        self.trialDays = trialDays
         self.kind = SubscriptionManager.planKind(for: package)
     }
 
@@ -570,10 +589,10 @@ struct PaywallPlan: Identifiable {
 
     var product: StoreProduct { package.storeProduct }
 
-    /// Free-trial length of *this* package, or nil when it has no trial. The
-    /// trial-vs-no-trial test runs by swapping the RC offering, so both must
-    /// render correctly from the same binary.
-    var trialDays: Int? { SubscriptionManager.trialDays(for: package) }
+    /// Free-trial length this user gets on this package, or nil when it has no
+    /// trial or the trial was already used. The trial-vs-no-trial test runs by
+    /// swapping the RC offering, so both must render from the same binary.
+    let trialDays: Int?
 
     /// Left-hand label.
     var title: String {
@@ -742,7 +761,7 @@ struct PlanRowCard: View {
                 if isBestValue {
                     Text("BEST VALUE")
                         .font(.system(size: 10, weight: .bold))
-                        .tracking(0.5)
+                        .letterSpacing(0.5)
                         .foregroundColor(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -758,6 +777,21 @@ struct PlanRowCard: View {
         // One element per plan: "Yearly, 7 days free, then …, selected".
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+}
+
+/// Tappable web address under the legal texts.
+private struct LegalLink: View {
+    let url: String
+
+    var body: some View {
+        Link(destination: URL(string: url)!) {
+            Text(verbatim: url)
+                .font(.system(size: 14, weight: .regular))
+                .underline()
+                .multilineTextAlignment(.leading)
+        }
+        .foregroundColor(Color(hex: "8C6F65"))
     }
 }
 
@@ -820,9 +854,7 @@ struct TermsOfUseView: View {
                         .foregroundColor(Color(hex: "4A4A4A"))
                         .padding(.top, 20)
 
-                    Text("https://weddingplanner.app/terms")
-                        .font(.system(size: 14, weight: .regular))
-                        .foregroundColor(Color(hex: "9B9B9B"))
+                    LegalLink(url: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")
                         .padding(.bottom, 30)
                 }
                 .padding(.horizontal, 24)
@@ -859,7 +891,7 @@ struct PrivacyPolicyView: View {
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(Color(hex: "2C2C2C"))
 
-                        Text("We collect information you provide directly to us, such as when you create an account, plan your wedding events, or contact us for support. This may include your name, email address, wedding date, and planning preferences.")
+                        Text("What you enter in the app, such as names, wedding date, guests, vendors and budget, is stored on your device. There is no account and we do not receive this data. If you email us, we receive your message and your email address.")
                             .font(.system(size: 14, weight: .regular))
                             .foregroundColor(Color(hex: "4A4A4A"))
 
@@ -867,7 +899,7 @@ struct PrivacyPolicyView: View {
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(Color(hex: "2C2C2C"))
 
-                        Text("We use the information we collect to provide, maintain, and improve our services, process transactions, send you technical notices and support messages, and communicate with you about products, services, and events.")
+                        Text("We use purchase and usage data to provide Premium, fix problems, improve the app and measure our advertising. We use emails only to answer you.")
                             .font(.system(size: 14, weight: .regular))
                             .foregroundColor(Color(hex: "4A4A4A"))
 
@@ -883,7 +915,7 @@ struct PrivacyPolicyView: View {
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(Color(hex: "2C2C2C"))
 
-                        Text("Our app may contain links to third-party websites or services. We are not responsible for the privacy practices of these third parties. We encourage you to read their privacy policies.")
+                        Text("RevenueCat manages purchases. Singular and Meta measure our advertising. They receive purchases, app usage and device identifiers. The advertising identifier is only shared if you allow tracking. You can change this at any time in the iOS settings.")
                             .font(.system(size: 14, weight: .regular))
                             .foregroundColor(Color(hex: "4A4A4A"))
 
@@ -901,9 +933,7 @@ struct PrivacyPolicyView: View {
                         .foregroundColor(Color(hex: "4A4A4A"))
                         .padding(.top, 20)
 
-                    Text("https://weddingplanner.app/privacy")
-                        .font(.system(size: 14, weight: .regular))
-                        .foregroundColor(Color(hex: "9B9B9B"))
+                    LegalLink(url: "https://apps.wizarddynamics.com/privacy")
                         .padding(.bottom, 30)
                 }
                 .padding(.horizontal, 24)

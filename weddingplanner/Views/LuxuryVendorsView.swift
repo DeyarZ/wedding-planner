@@ -116,14 +116,14 @@ struct LuxuryVendorsView: View {
 
             Text("VENDORS")
                 .font(.system(size: 11, weight: .thin, design: .serif))
-                .tracking(4)
+                .letterSpacing(4)
                 .foregroundColor(Color(hex: "7A7A7A"))
 
             Spacer()
 
             Text("\(filteredVendors.count) VENDORS")
                 .font(.system(size: 10, weight: .thin))
-                .tracking(1)
+                .letterSpacing(1)
                 .foregroundColor(Color(hex: "B8B8B8"))
         }
     }
@@ -243,7 +243,7 @@ struct LuxuryVendorCard: View {
                 // Status indicator
                 Text(vendor.isBooked ? "BOOKED" : "PENDING")
                     .font(.system(size: 9, weight: .medium))
-                    .tracking(1)
+                    .letterSpacing(1)
                     .foregroundColor(statusColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -343,7 +343,7 @@ struct SummaryCard: View {
         VStack(spacing: 8) {
             Text(title)
                 .font(.system(size: 9, weight: .regular))
-                .tracking(1.5)
+                .letterSpacing(1.5)
                 .foregroundColor(Color(hex: "9B9B9B"))
 
             Text(value)
@@ -368,7 +368,7 @@ struct VendorCategoryChip: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 10, weight: .regular))
-                .tracking(1.5)
+                .letterSpacing(1.5)
                 .foregroundColor(isSelected ? .white : Color(hex: "9B9B9B"))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -411,7 +411,7 @@ struct AddVendorView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("CATEGORY")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -431,7 +431,7 @@ struct AddVendorView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             Text("CONTACT INFORMATION")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             FormField(title: "Contact Name", text: $contactName, isSubfield: true)
@@ -447,7 +447,7 @@ struct AddVendorView: View {
                         HStack {
                             Text("STATUS")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             Spacer()
@@ -465,7 +465,7 @@ struct AddVendorView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("NOTES")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             TextEditor(text: $notes)
@@ -597,7 +597,7 @@ struct VendorDetailView: View {
 
                             Text(vendor.category.rawValue)
                                 .font(.system(size: 12, weight: .thin))
-                                .tracking(2)
+                                .letterSpacing(2)
                                 .foregroundColor(Color(hex: "9B9B9B"))
                         }
 
@@ -605,14 +605,14 @@ struct VendorDetailView: View {
                         HStack {
                             Text("STATUS")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             Spacer()
 
                             Text(vendor.isBooked ? "BOOKED" : "PENDING")
                                 .font(.system(size: 11, weight: .medium))
-                                .tracking(1)
+                                .letterSpacing(1)
                                 .foregroundColor(vendor.isBooked ? Color(hex: "4CAF50") : Color(hex: "FF9800"))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
@@ -627,7 +627,7 @@ struct VendorDetailView: View {
                             VStack(alignment: .leading, spacing: 16) {
                                 Text("CONTACT")
                                     .font(.system(size: 10, weight: .regular))
-                                    .tracking(1.5)
+                                    .letterSpacing(1.5)
                                     .foregroundColor(Color(hex: "9B9B9B"))
 
                                 if let contactName = vendor.contactName {
@@ -653,7 +653,7 @@ struct VendorDetailView: View {
                             HStack {
                                 Text("PAYMENTS")
                                     .font(.system(size: 10, weight: .regular))
-                                    .tracking(1.5)
+                                    .letterSpacing(1.5)
                                     .foregroundColor(Color(hex: "9B9B9B"))
 
                                 Spacer()
@@ -681,7 +681,7 @@ struct VendorDetailView: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("NOTES")
                                     .font(.system(size: 10, weight: .regular))
-                                    .tracking(1.5)
+                                    .letterSpacing(1.5)
                                     .foregroundColor(Color(hex: "9B9B9B"))
 
                                 Text(notes)
@@ -891,7 +891,7 @@ struct AddPaymentView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("PAYMENT DATE")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             DatePicker("", selection: $paymentDate, displayedComponents: .date)
@@ -902,7 +902,7 @@ struct AddPaymentView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("NOTES")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             TextEditor(text: $notes)
@@ -978,7 +978,7 @@ struct FormField: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.system(size: isSubfield ? 11 : 10, weight: .regular))
-                .tracking(isSubfield ? 0.5 : 1.5)
+                .letterSpacing(isSubfield ? 0.5 : 1.5)
                 .foregroundColor(Color(hex: isSubfield ? "B8B8B8" : "9B9B9B"))
 
             TextField("", text: $text)

@@ -221,20 +221,13 @@ struct OnboardingNotificationScreen: View {
     }
 
     private func requestPermissionAndSchedule() {
-        // Deliberately the nil-able variant: when the current offering has no
-        // introductory offer there is no trial to remind anyone about, and
-        // scheduling "your free trial ends tomorrow" would contradict the App
-        // Store. The fallback-bearing `trialDurationDays` must not be used here.
-        let trialDays = SubscriptionManager.shared.trialDurationDaysIfAny
+        // No trial reminder here: nobody has started a trial yet. It is
+        // scheduled in `SubscriptionManager.purchase` with the real end date.
         let advance = onContinue
 
         NotificationManager.shared.requestPermission { granted in
             if granted {
-                if let trialDays {
-                    TrialNotificationManager.shared.scheduleSmartTrialNotifications(trialDays: trialDays)
-                } else {
-                    TrialNotificationManager.shared.scheduleEngagementOnlyNotifications()
-                }
+                TrialNotificationManager.shared.scheduleEngagementOnlyNotifications()
             }
             advance()
         }
@@ -332,8 +325,7 @@ struct OnboardingTrialTimelineScreen: View {
             ]
         }
 
-        // Remind one day before the trial ends, or on the middle day of a
-        // longer one — mirrors what TrialNotificationManager actually schedules.
+        // Mirrors `TrialNotificationManager.scheduleTrialEndReminder`.
         let reminderDay = max(1, days - 1)
 
         return [

@@ -117,7 +117,7 @@ struct CountdownUnit: View {
             
             Text(unit.uppercased())
                 .font(.system(size: 10, weight: .regular, design: .serif))
-                .tracking(1.5)
+                .letterSpacing(1.5)
                 .foregroundColor(Color(hex: "8B7E74"))
         }
     }

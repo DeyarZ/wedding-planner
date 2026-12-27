@@ -25,6 +25,7 @@ struct DismissalPaywallView: View {
     @State private var selectedPackageID: String?
     @State private var isPurchasing = false
     @State private var didPurchase = false
+    @State private var alertMessage: String?
     @State private var showTermsOfUse = false
     @State private var showPrivacyPolicy = false
 
@@ -130,8 +131,8 @@ struct DismissalPaywallView: View {
 
                             if let plan = selectedPlan {
                                 Text(plan.summary)
-                                    .font(.system(size: 15, weight: .regular, design: .serif))
-                                    .foregroundColor(Color(hex: "9B9B9B"))
+                                    .font(.system(size: 15, weight: .medium, design: .serif))
+                                    .foregroundColor(Color(hex: "2C2C2C"))
                                     .multilineTextAlignment(.center)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -155,6 +156,7 @@ struct DismissalPaywallView: View {
                 }
             }
         }
+        .storeMessageAlert($alertMessage)
         .sheet(isPresented: $showTermsOfUse) { TermsOfUseView() }
         .sheet(isPresented: $showPrivacyPolicy) { PrivacyPolicyView() }
         .onAppear {
@@ -168,7 +170,7 @@ struct DismissalPaywallView: View {
         VStack(spacing: 16) {
             Text("ONE LAST OFFER")
                 .font(.system(size: 10, weight: .bold))
-                .tracking(2)
+                .letterSpacing(2)
                 .foregroundColor(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -256,7 +258,7 @@ struct DismissalPaywallView: View {
                 if l != r { return l < r }
                 return lhs.storeProduct.productIdentifier < rhs.storeProduct.productIdentifier
             }
-            .map(PaywallPlan.init)
+            .map { PaywallPlan(package: $0, trialDays: subscriptionManager.availableTrialDays(for: $0)) }
     }
 
     private var selectedPlan: PaywallPlan? {
@@ -295,11 +297,13 @@ struct DismissalPaywallView: View {
         Task {
             let success = await subscriptionManager.purchase(plan.package)
             isPurchasing = false
-            guard success, subscriptionManager.isSubscribed else { return }
+            guard success, subscriptionManager.isSubscribed else {
+                alertMessage = subscriptionManager.errorMessage
+                return
+            }
 
             didPurchase = true
             Analytics.dismissalPaywallPurchased(plan: plan.kind.analyticsName, source: source)
-            TrialNotificationManager.shared.cancelTrialReminders()
             WinBackNotificationManager.shared.cancel()
             onPurchase(plan.package)
             isPresented = false
@@ -311,9 +315,10 @@ struct DismissalPaywallView: View {
             await subscriptionManager.restorePurchases()
             if subscriptionManager.isSubscribed {
                 didPurchase = true
-                TrialNotificationManager.shared.cancelTrialReminders()
                 WinBackNotificationManager.shared.cancel()
                 isPresented = false
+            } else {
+                alertMessage = subscriptionManager.errorMessage
             }
         }
     }

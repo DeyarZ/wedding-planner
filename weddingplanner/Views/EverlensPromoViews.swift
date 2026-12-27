@@ -111,7 +111,7 @@ struct EverlensDashboardCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: "Everlens")
                     .font(.system(size: 11, weight: .semibold))
-                    .tracking(1.5)
+                    .letterSpacing(1.5)
                     .textCase(.uppercase)
                     .foregroundColor(EverlensPalette.coral)
 

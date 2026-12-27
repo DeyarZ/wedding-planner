@@ -1156,7 +1156,7 @@ struct AddTaskView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("TASK NAME")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             TextField("", text: $title)
@@ -1175,7 +1175,7 @@ struct AddTaskView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("CATEGORY")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -1195,7 +1195,7 @@ struct AddTaskView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("PRIORITY")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             HStack(spacing: 12) {
@@ -1214,7 +1214,7 @@ struct AddTaskView: View {
                             HStack {
                                 Text("DUE DATE")
                                     .font(.system(size: 10, weight: .regular))
-                                    .tracking(1.5)
+                                    .letterSpacing(1.5)
                                     .foregroundColor(Color(hex: "9B9B9B"))
 
                                 Spacer()
@@ -1236,7 +1236,7 @@ struct AddTaskView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("NOTES")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             TextEditor(text: $notes)
@@ -1312,7 +1312,7 @@ struct EditTaskView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("TASK NAME")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             TextField("", text: $title)
@@ -1331,7 +1331,7 @@ struct EditTaskView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("CATEGORY")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             ScrollView(.horizontal, showsIndicators: false) {
@@ -1351,7 +1351,7 @@ struct EditTaskView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("PRIORITY")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             HStack(spacing: 12) {
@@ -1370,7 +1370,7 @@ struct EditTaskView: View {
                             HStack {
                                 Text("DUE DATE")
                                     .font(.system(size: 10, weight: .regular))
-                                    .tracking(1.5)
+                                    .letterSpacing(1.5)
                                     .foregroundColor(Color(hex: "9B9B9B"))
 
                                 Spacer()
@@ -1392,7 +1392,7 @@ struct EditTaskView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("NOTES")
                                 .font(.system(size: 10, weight: .regular))
-                                .tracking(1.5)
+                                .letterSpacing(1.5)
                                 .foregroundColor(Color(hex: "9B9B9B"))
 
                             TextEditor(text: $notes)

@@ -376,11 +376,6 @@ enum StressLevel {
 
 // MARK: - Premium Purchase Extension
 extension DataManager {
-    func purchasePremium() {
-        // Cancel trial reminder notifications when user purchases premium
-        TrialNotificationManager.shared.cancelTrialReminders()
-    }
-
     var hasPremiumAccess: Bool {
         return SubscriptionManager.shared.isSubscribed
     }

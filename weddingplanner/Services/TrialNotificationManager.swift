@@ -10,51 +10,18 @@ class TrialNotificationManager {
     /// still cleans up ids scheduled by an older/longer trial configuration.
     private static let maxEngagementDays = 14
 
-    /// Welcome nudges WITHOUT any trial-ending reminder.
-    ///
-    /// Used when the current RevenueCat offering has no introductory offer at
-    /// all: telling a user "your free trial ends tomorrow" when the store never
-    /// gave them one is a trust-killer and contradicts the App Store. The
-    /// trial-vs-no-trial test runs by swapping the offering, so this path is a
-    /// first-class state, not an edge case.
+    /// Welcome nudges, scheduled when the couple allows notifications during
+    /// onboarding. They say nothing about a trial: at that point nobody has
+    /// started one yet.
     func scheduleEngagementOnlyNotifications(days: Int = 3) {
         UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: getTrialNotificationIds())
+            .removePendingNotificationRequests(withIdentifiers: engagementIds + Self.legacyTrialIds)
         scheduleEngagementNotifications(trialDays: max(1, days))
-    }
-
-    /// Schedules the trial reminder ladder against the ACTUAL trial length.
-    /// This used to be hardcoded to a 7-day trial (reminders on day 5/6) while
-    /// the product ships a 3-day trial — the reminders fired after the trial had
-    /// already converted or lapsed.
-    func scheduleSmartTrialNotifications(trialDays: Int = Config.fallbackTrialDays) {
-        let days = max(1, trialDays)
-
-        // Clear any existing trial notifications
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: getTrialNotificationIds())
-
-        // Daily engagement notifications for every full day of the trial.
-        scheduleEngagementNotifications(trialDays: days)
-
-        // Nothing sensible to remind about on a 1-day trial.
-        guard days >= 2 else { return }
-
-        // Heads-up reminder: 2 days before the trial ends when the trial is long
-        // enough, otherwise 1 day before.
-        let reminderOffset = max(1, days - 2)
-        scheduleTrialReminderNotification(dayOffset: reminderOffset, daysLeft: days - reminderOffset)
-
-        // Final reminder the day before the trial ends (skip if it collides
-        // with the heads-up reminder on a short trial).
-        let finalOffset = days - 1
-        if finalOffset > reminderOffset {
-            scheduleFinalReminderNotification(dayOffset: finalOffset)
-        }
     }
 
     private func scheduleEngagementNotifications(trialDays: Int) {
         let engagementMessages = [
-            String(localized: "Welcome to Blissful! Ready to start planning your perfect day? 💕"),
+            String(localized: "Welcome to BridePlan! Ready to start planning your perfect day? 💕"),
             String(localized: "Your wedding countdown has begun! Check your timeline today ✨"),
             String(localized: "How's your budget looking? Track your spending with ease 💰"),
             String(localized: "Don't forget to add your guests! Manage RSVPs effortlessly 👥"),
@@ -88,67 +55,41 @@ class TrialNotificationManager {
         }
     }
 
-    private func scheduleTrialReminderNotification(dayOffset: Int, daysLeft: Int) {
+    /// The one reminder onboarding promises: the day before a started trial
+    /// turns into a paid plan. 25 hours ahead, because Apple asks for
+    /// cancellations at least 24 hours before the renewal.
+    func scheduleTrialEndReminder(trialEnd: Date, now: Date = Date()) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.trialEndId])
+
+        let lead = trialEnd.addingTimeInterval(-25 * 60 * 60).timeIntervalSince(now)
+        guard lead > 0 else { return }
+
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Your Free Trial Ends Soon")
-        content.body = daysLeft <= 1
-            ? String(localized: "Only 1 day left! Continue planning your dream wedding with full access to all features 💍")
-            : String(localized: "Only 2 days left! Continue planning your dream wedding with full access to all features 💍")
-        content.sound = .default
-        content.categoryIdentifier = "TRIAL_REMINDER"
-        content.userInfo = ["type": "trial_reminder"]
-
-        // `daysLeft` days before the trial ends, at 10 AM
-        let triggerDate = Calendar.current.date(byAdding: .day, value: dayOffset, to: Date())!
-        var dateComponents = Calendar.current.dateComponents([.year, .month, .day], from: triggerDate)
-        dateComponents.hour = 10
-        dateComponents.minute = 0
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: false)
-        let request = UNNotificationRequest(
-            identifier: "trial_reminder_main",
-            content: content,
-            trigger: trigger
-        )
-
-        UNUserNotificationCenter.current().add(request)
-    }
-
-    private func scheduleFinalReminderNotification(dayOffset: Int) {
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Last Day of Your Free Trial")
         content.body = String(localized: "Your trial ends tomorrow. Keep planning your perfect wedding day! 🎊")
         content.sound = .default
-        content.categoryIdentifier = "FINAL_REMINDER"
-        content.userInfo = ["type": "final_reminder"]
+        content.categoryIdentifier = "TRIAL_REMINDER"
 
-        // 1 day before the trial ends, at 6 PM
-        let triggerDate = Calendar.current.date(byAdding: .day, value: dayOffset, to: Date())!
-        var dateComponents = Calendar.current.dateComponents([.year, .month, .day], from: triggerDate)
-        dateComponents.hour = 18
-        dateComponents.minute = 0
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: dateComponents, repeats: false)
-        let request = UNNotificationRequest(
-            identifier: "trial_reminder_final",
+        center.add(UNNotificationRequest(
+            identifier: Self.trialEndId,
             content: content,
-            trigger: trigger
-        )
-
-        UNUserNotificationCenter.current().add(request)
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: lead, repeats: false)
+        ))
     }
 
-    // When user purchases premium, call this to cancel trial reminders
-    func cancelTrialReminders() {
-        let trialIds = ["trial_reminder_main", "trial_reminder_final"]
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: trialIds)
+    private static let trialEndId = "trial_end_reminder"
+
+    /// Up to 1.7 these were scheduled during onboarding, for people who had not
+    /// started a trial, and deleted for everyone who did.
+    private static let legacyTrialIds = ["trial_reminder_main", "trial_reminder_final"]
+
+    func cancelLegacyTrialReminders() {
+        UNUserNotificationCenter.current()
+            .removePendingNotificationRequests(withIdentifiers: Self.legacyTrialIds)
     }
 
-    private func getTrialNotificationIds() -> [String] {
-        var ids = ["trial_reminder_main", "trial_reminder_final"]
-        for day in 1...Self.maxEngagementDays {
-            ids.append("engagement_day_\(day)")
-        }
-        return ids
+    private var engagementIds: [String] {
+        (1...Self.maxEngagementDays).map { "engagement_day_\($0)" }
     }
 }

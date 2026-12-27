@@ -143,7 +143,7 @@ struct TimelinePageView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(page.subtitle.uppercased())
                     .font(.caption)
-                    .tracking(2)
+                    .letterSpacing(2)
                     .foregroundColor(.secondary)
                 
                 Text(page.title)

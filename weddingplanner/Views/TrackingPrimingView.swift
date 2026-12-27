@@ -64,7 +64,7 @@ struct TrackingPrimingView: View {
                 .padding(.top, 20)
                 .padding(.horizontal, 28)
 
-            Text("We use tracking only to personalize your planning and keep this app free. You decide on the next screen.")
+            Text("If you allow it, we use tracking to measure our ads and show you more relevant ones. You decide on the next screen.")
                 .font(.system(size: 14, weight: .regular))
                 .foregroundColor(Color(hex: "6B6B6B"))
                 .multilineTextAlignment(.center)
@@ -73,12 +73,12 @@ struct TrackingPrimingView: View {
                 .padding(.horizontal, 28)
 
             VStack(spacing: 18) {
-                bullet(icon: "sparkles", tint: "D4B5A9",
-                       text: "Tailored vendor & budget suggestions")
-                bullet(icon: "gift.fill", tint: "C8D4C8",
-                       text: "Helps keep the app free")
+                bullet(icon: "megaphone.fill", tint: "D4B5A9",
+                       text: "Shows us which ads work")
+                bullet(icon: "checkmark", tint: "C8D4C8",
+                       text: "The app works the same either way")
                 bullet(icon: "lock.fill", tint: "9B9B9B",
-                       text: "Your data is never sold")
+                       text: "Your guest list and budget stay on your device")
             }
             .padding(20)
             .background(

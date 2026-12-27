@@ -262,14 +262,14 @@ struct LuxuryHeader: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("YOUR WEDDING")
                     .font(.system(size: 13, weight: .regular, design: .serif))
-                    .tracking(3)
+                    .letterSpacing(3)
                     .foregroundColor(Color(hex: "2C2C2C"))
 
                 if let wedding = dataManager.wedding {
                     Text(wedding.date, format: .dateTime.day().month(.abbreviated).year())
                         .font(.system(size: 12, weight: .regular, design: .rounded))
                         .foregroundColor(Color(hex: "6B6B6B"))
-                        .tracking(0.5)
+                        .letterSpacing(0.5)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -368,7 +368,7 @@ struct LuxuryNavItem: View {
 
                 Text(title)
                     .font(.system(size: 10, weight: isSelected ? .semibold : .regular, design: .serif))
-                    .tracking(1.2)
+                    .letterSpacing(1.2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 

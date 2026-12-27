@@ -43,11 +43,4 @@ enum Config {
     /// 6-month plan becomes the dismissal discount offer (Phase 4).
     static let weeklyProductID = "com.manuelworlitzer.weddingplanner.premium.weekly"
     static let sixMonthProductID = "com.manuelworlitzer.weddingplanner.premium.6months"
-
-    // MARK: - Trial
-    /// Single source of truth for the free-trial length shown on the paywall and
-    /// used to schedule trial reminders. Only a fallback: when RevenueCat has the
-    /// product loaded, the introductory offer period on the StoreProduct wins
-    /// (see `SubscriptionManager.trialDurationDays`).
-    static let fallbackTrialDays = 3
 }

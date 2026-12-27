@@ -116,14 +116,14 @@ struct LuxuryGuestsView: View {
 
             Text("GUESTS")
                 .font(.system(size: 11, weight: .thin, design: .serif))
-                .tracking(4)
+                .letterSpacing(4)
                 .foregroundColor(Color(hex: "7A7A7A"))
 
             Spacer()
 
             Text("\(dataManager.wedding?.guests?.count ?? 0) GUESTS")
                 .font(.system(size: 10, weight: .thin))
-                .tracking(1)
+                .letterSpacing(1)
                 .foregroundColor(Color(hex: "B8B8B8"))
         }
     }
@@ -238,7 +238,7 @@ struct GuestCard: View {
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(guest.rsvpStatus.text)
                         .font(.system(size: 10, weight: .medium))
-                        .tracking(0.5)
+                        .letterSpacing(0.5)
                         .foregroundColor(statusColor)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -305,7 +305,7 @@ struct LuxuryRSVPSummaryCard: View {
 
             Text(label)
                 .font(.system(size: 9, weight: .regular))
-                .tracking(1)
+                .letterSpacing(1)
                 .foregroundColor(Color(hex: "9B9B9B"))
         }
         .frame(maxWidth: .infinity)
@@ -327,7 +327,7 @@ struct RSVPFilterChip: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 10, weight: .regular))
-                .tracking(1.5)
+                .letterSpacing(1.5)
                 .foregroundColor(isSelected ? .white : Color(hex: "9B9B9B"))
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)

@@ -410,7 +410,7 @@ struct LuxuryDashboardView: View {
                 Text("— Your wedding journey —")
                     .font(.system(size: 11, weight: .thin, design: .serif))
                     .foregroundColor(Color(hex: "B89B91"))
-                    .tracking(2)
+                    .letterSpacing(2)
             }
             .padding(.horizontal, 32)
             .padding(.vertical, 24)
